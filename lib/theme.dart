@@ -18,7 +18,7 @@ class SouqColors {
 }
 
 /// Shared corner radius used by fields, buttons and cards.
-const double kSouqRadius = 10;
+const double kSouqRadius = 12;
 
 OutlineInputBorder _fieldBorder(Color color, [double width = 1]) {
   return OutlineInputBorder(
@@ -34,9 +34,16 @@ final ThemeData souqTheme = ThemeData(
   colorScheme: ColorScheme.fromSeed(
     seedColor: SouqColors.teal,
     primary: SouqColors.teal,
+    onPrimary: Colors.white,
     secondary: SouqColors.green,
+    onSecondary: Colors.white,
     error: SouqColors.error,
     surface: Colors.white,
+    onSurface: SouqColors.text,
+    onSurfaceVariant: SouqColors.subText,
+    surfaceContainerLowest: Colors.white,
+    surfaceContainerLow: SouqColors.field,
+    outline: SouqColors.border,
   ),
   scaffoldBackgroundColor: SouqColors.background,
 
@@ -45,6 +52,7 @@ final ThemeData souqTheme = ThemeData(
     foregroundColor: Colors.white,
     centerTitle: false,
     elevation: 0,
+    scrolledUnderElevation: 0,
   ),
 
   textTheme: const TextTheme(
@@ -89,8 +97,8 @@ final ThemeData souqTheme = ThemeData(
     style: FilledButton.styleFrom(
       backgroundColor: SouqColors.teal,
       foregroundColor: Colors.white,
-      minimumSize: const Size.fromHeight(52),
-      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+      minimumSize: const Size.fromHeight(50),
+      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kSouqRadius),
       ),
@@ -100,9 +108,9 @@ final ThemeData souqTheme = ThemeData(
   outlinedButtonTheme: OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
       foregroundColor: SouqColors.teal,
-      minimumSize: const Size.fromHeight(52),
+      minimumSize: const Size.fromHeight(50),
       side: const BorderSide(color: SouqColors.teal, width: 1.5),
-      textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(kSouqRadius),
       ),
@@ -112,23 +120,20 @@ final ThemeData souqTheme = ThemeData(
   textButtonTheme: TextButtonThemeData(
     style: TextButton.styleFrom(
       foregroundColor: SouqColors.green,
-      textStyle: const TextStyle(
-        fontWeight: FontWeight.w600,
-        decoration: TextDecoration.underline,
-      ),
+      textStyle: const TextStyle(fontWeight: FontWeight.w600),
     ),
   ),
 
-  chipTheme: ChipThemeData(
+  chipTheme: const ChipThemeData(
     backgroundColor: Colors.white,
     selectedColor: SouqColors.teal,
-    side: const BorderSide(color: SouqColors.border),
-    shape: const StadiumBorder(),
-    labelStyle: const TextStyle(
+    side: BorderSide(color: SouqColors.border),
+    shape: StadiumBorder(),
+    labelStyle: TextStyle(
       color: SouqColors.text,
       fontWeight: FontWeight.w500,
     ),
-    secondaryLabelStyle: const TextStyle(
+    secondaryLabelStyle: TextStyle(
       color: Colors.white,
       fontWeight: FontWeight.w600,
     ),
@@ -137,9 +142,12 @@ final ThemeData souqTheme = ThemeData(
 
   cardTheme: CardThemeData(
     color: Colors.white,
-    elevation: 1,
+    elevation: 0.5,
     margin: EdgeInsets.zero,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: const BorderSide(color: SouqColors.border, width: 0.8),
+    ),
     clipBehavior: Clip.antiAlias,
   ),
 
