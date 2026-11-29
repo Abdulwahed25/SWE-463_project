@@ -13,6 +13,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/seller_payment_sheet.dart';
 import '../widgets/status_badge.dart';
+import 'seller_profile_screen.dart';
 
 /// Shows one listing. The listing id is passed as the route argument.
 class ListingDetailScreen extends StatelessWidget {
@@ -135,10 +136,28 @@ class ListingDetailScreen extends StatelessWidget {
                 Text(listing.description, style: text.bodyLarge),
                 const SizedBox(height: 16),
                 Card(
-                  child: ListTile(
-                    leading: const CircleAvatar(child: Icon(Icons.person)),
-                    title: Text(isMine ? 'You' : listing.sellerName),
-                    subtitle: const Text('Seller'),
+                  child: InkWell(
+                    onTap: isMine
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => SellerProfileScreen(
+                                  sellerName: listing.sellerName,
+                                  sellerId: listing.sellerId,
+                                ),
+                              ),
+                            );
+                          },
+                    child: ListTile(
+                      leading: const CircleAvatar(child: Icon(Icons.person)),
+                      title: Text(isMine ? 'You' : listing.sellerName),
+                      subtitle: const Text('Seller'),
+                      trailing: isMine
+                          ? null
+                          : const Icon(Icons.chevron_right),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -198,7 +217,8 @@ class ListingDetailScreen extends StatelessWidget {
                   showLoginPrompt(
                     context,
                     title: 'Login to Message',
-                    message: 'You must be logged in to chat with the seller and buy items.',
+                    message:
+                        'You must be logged in to chat with the seller and buy items.',
                   );
                   return;
                 }
@@ -216,7 +236,8 @@ class ListingDetailScreen extends StatelessWidget {
                   showLoginPrompt(
                     context,
                     title: 'Login Required',
-                    message: 'Please log in to view and copy seller payment information.',
+                    message:
+                        'Please log in to view and copy seller payment information.',
                   );
                   return;
                 }
