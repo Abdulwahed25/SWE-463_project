@@ -51,7 +51,6 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  /// Lets the student choose a photo and sends it (with any typed text).
   Future<void> _pickAndSendPhoto() async {
     final messenger = ScaffoldMessenger.of(context);
     String? photo;
@@ -70,7 +69,7 @@ class _ChatScreenState extends State<ChatScreen> {
       );
       return;
     }
-    if (photo == null || !mounted) return; // cancelled
+    if (photo == null || !mounted) return;
 
     final ok = await _chatProvider.sendMessage(
       chatId: widget.chatId,
@@ -132,9 +131,13 @@ class _ChatScreenState extends State<ChatScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: 68,
         titleSpacing: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
+        ),
         title: InkWell(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(14),
           onTap: () {
             Navigator.push(
               context,
@@ -145,18 +148,28 @@ class _ChatScreenState extends State<ChatScreen> {
             );
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: theme.colorScheme.primaryContainer,
-                  foregroundColor: theme.colorScheme.onPrimaryContainer,
-                  child: Text(
-                    initials,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: CircleAvatar(
+                    radius: 19,
+                    backgroundColor: Colors.white.withValues(alpha: 0.18),
+                    foregroundColor: Colors.white,
+                    child: Text(
+                      initials,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -166,20 +179,44 @@ class _ChatScreenState extends State<ChatScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        widget.peerName,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        overflow: TextOverflow.ellipsis,
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              widget.peerName,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 18,
+                            color: Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ],
                       ),
-                      Text(
-                        '${widget.itemTitle} - ${formatPrice(widget.itemPrice)}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.8),
+                      const SizedBox(height: 3),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
                         ),
-                        overflow: TextOverflow.ellipsis,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          '${widget.itemTitle} • ${formatPrice(widget.itemPrice)}',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -189,59 +226,87 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
         ),
       ),
-      body: Column(
-        children: [
-          Expanded(child: _buildMessages(chat)),
-          const Divider(height: 1),
-          SafeArea(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              color: theme.colorScheme.surface,
-              child: Row(
-                children: [
-                  IconButton(
-                    key: const Key('chat_send_photo'),
-                    tooltip: 'Send a photo',
-                    icon: const Icon(Icons.photo_outlined),
-                    color: theme.colorScheme.primary,
-                    onPressed: chat.isSending ? null : _pickAndSendPhoto,
-                  ),
-                  Expanded(
-                    child: TextField(
-                      key: const Key('chat_input'),
-                      controller: _textController,
-                      maxLength: ChatScreen.maxLength,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        hintText: 'Write a message...',
-                        border: InputBorder.none,
-                        counterText: '',
-                        contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                      ),
-                      onSubmitted: (_) => _send(),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              theme.colorScheme.primary.withValues(alpha: 0.06),
+              const Color(0xFFE7EFEF),
+              const Color(0xFFF4F7F7),
+            ],
+          ),
+        ),
+        child: Column(
+          children: [
+            Expanded(child: _buildMessages(chat)),
+            SafeArea(
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
                     ),
-                  ),
-                  chat.isSending
-                      ? const Padding(
-                          padding: EdgeInsets.all(12),
-                          child: SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    IconButton(
+                      key: const Key('chat_send_photo'),
+                      tooltip: 'Send a photo',
+                      icon: const Icon(Icons.photo_outlined),
+                      color: theme.colorScheme.primary,
+                      onPressed: chat.isSending ? null : _pickAndSendPhoto,
+                    ),
+                    Expanded(
+                      child: TextField(
+                        key: const Key('chat_input'),
+                        controller: _textController,
+                        maxLength: ChatScreen.maxLength,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: const InputDecoration(
+                          hintText: 'Write a message...',
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
+                          counterText: '',
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 10,
                           ),
-                        )
-                      : IconButton(
-                          key: const Key('chat_send'),
-                          tooltip: 'Send',
-                          icon: const Icon(Icons.send_rounded),
-                          color: theme.colorScheme.primary,
-                          onPressed: _send,
                         ),
-                ],
+                        onSubmitted: (_) => _send(),
+                      ),
+                    ),
+                    chat.isSending
+                        ? const Padding(
+                            padding: EdgeInsets.all(10),
+                            child: SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                        : IconButton.filled(
+                            key: const Key('chat_send'),
+                            tooltip: 'Send',
+                            icon: const Icon(Icons.send_rounded, size: 19),
+                            onPressed: _send,
+                          ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -269,7 +334,7 @@ class _ChatScreenState extends State<ChatScreen> {
     }
     return ListView.builder(
       reverse: true,
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       itemCount: messages.length,
       itemBuilder: (context, index) {
         final message = messages[index];

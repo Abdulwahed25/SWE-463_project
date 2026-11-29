@@ -33,10 +33,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
     final listingsProvider = context.watch<ListingsProvider>();
     final myId = chatProvider.currentUserId;
 
-    // Guest: no chats to show.
     if (myId == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Messages')),
+        appBar: AppBar(
+          title: const Text('Messages'),
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
+          ),
+        ),
         body: EmptyState(
           icon: Icons.lock_outline,
           title: 'Log in to see your messages',
@@ -57,51 +61,83 @@ class _MessagesScreenState extends State<MessagesScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Messages')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (value) => setState(() => _searchQuery = value),
-              decoration: InputDecoration(
-                hintText: 'Search chats...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _searchQuery = '');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: theme.colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.5,
+      appBar: AppBar(
+        title: const Text('Messages'),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
+        ),
+      ),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              theme.colorScheme.primary.withValues(alpha: 0.05),
+              const Color(0xFFE9F0F0),
+              const Color(0xFFF4F7F7),
+            ],
+          ),
+        ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+              child: Material(
+                elevation: 1.5,
+                shadowColor: Colors.black.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(16),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _searchQuery = value),
+                  decoration: InputDecoration(
+                    hintText: 'Search chats...',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear_rounded),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: theme.colorScheme.surface,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: theme.colorScheme.primary,
+                        width: 1.4,
+                      ),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 0),
               ),
             ),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () async => chatProvider.loadChats(),
-              child: _buildBody(
-                context,
-                chatProvider,
-                listingsProvider,
-                filteredChats,
-                myId,
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () async => chatProvider.loadChats(),
+                child: _buildBody(
+                  context,
+                  chatProvider,
+                  listingsProvider,
+                  filteredChats,
+                  myId,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -132,7 +168,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
           ? const EmptyState(
               icon: Icons.chat_bubble_outline_rounded,
               title: 'No chats yet',
-              message: 'Open a listing and press "Message seller". Your chats will show up here.',
+              message:
+                  'Open a listing and press "Message seller". Your chats will show up here.',
             )
           : const EmptyState(
               icon: Icons.search_off,
@@ -142,11 +179,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
     }
 
     return ListView.separated(
-      physics:
-          const AlwaysScrollableScrollPhysics(), // so pull-to-refresh works
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
       itemCount: filteredChats.length,
-      separatorBuilder: (context, index) =>
-          const Divider(height: 1, indent: 72),
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final chat = filteredChats[index];
         final listing = listingsProvider.byId(chat.listingId);
@@ -154,22 +190,28 @@ class _MessagesScreenState extends State<MessagesScreen> {
         final itemTitle = listing?.title ?? 'Deleted listing';
         final itemPrice = listing?.price ?? 0;
 
-        return ChatItemTile(
-          chat: chat,
-          peerName: '$peerName • $itemTitle',
-          currentUserId: myId,
-          onTap: () {
-            Navigator.pushNamed(
-              context,
-              AppRoutes.chat,
-              arguments: {
-                'chatId': chat.id,
-                'peerName': peerName,
-                'itemTitle': itemTitle,
-                'itemPrice': itemPrice,
-              },
-            );
-          },
+        return Card(
+          elevation: 0.8,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: ChatItemTile(
+            chat: chat,
+            peerName: '$peerName • $itemTitle',
+            currentUserId: myId,
+            onTap: () {
+              Navigator.pushNamed(
+                context,
+                AppRoutes.chat,
+                arguments: {
+                  'chatId': chat.id,
+                  'peerName': peerName,
+                  'itemTitle': itemTitle,
+                  'itemPrice': itemPrice,
+                },
+              );
+            },
+          ),
         );
       },
     );
