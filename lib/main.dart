@@ -16,7 +16,6 @@ import 'services/listing_repository.dart';
 import 'theme.dart';
 
 Future<void> main() async {
-  // Needed before calling Firebase, because main() is async.
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
@@ -37,7 +36,6 @@ class SouqApp extends StatelessWidget {
     required this.chatRepository,
   });
 
-  /// Data sources. The app passes the Firebase versions; tests pass fakes.
   final ListingRepository repository;
   final AuthRepository authRepository;
   final ChatRepository chatRepository;
@@ -49,8 +47,6 @@ class SouqApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => AuthProvider(authRepository)..loadSession(),
         ),
-        // Listings and chats follow the signed-in user: when AuthProvider
-        // changes (login, sign up, logout), update() passes them the new user.
         ChangeNotifierProxyProvider<AuthProvider, ListingsProvider>(
           create: (_) => ListingsProvider(repository)..load(),
           update: (_, auth, listings) => listings!..setUser(auth.user?.id),
@@ -67,23 +63,42 @@ class SouqApp extends StatelessWidget {
         initialRoute: AppRoutes.login,
         routes: AppRoutes.routes,
         builder: (context, child) {
-          // On wide screens (web, tablets) the app is shown as a phone-width column.
           return Container(
-            color: const Color(0xFFE2E8F0),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFDCE7E8),
+                  Color(0xFFE8EFEF),
+                  Color(0xFFD9E5DF),
+                ],
+              ),
+            ),
             child: Container(
               constraints: const BoxConstraints(maxWidth: 450),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
+                color: SouqColors.background,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  width: 1.5,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 24,
-                    spreadRadius: 4,
+                    color: SouqColors.teal.withValues(alpha: 0.14),
+                    blurRadius: 28,
+                    spreadRadius: 2,
+                    offset: const Offset(0, 10),
                   ),
                 ],
               ),
-              child: ClipRect(child: child ?? const SizedBox.shrink()),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           );
         },

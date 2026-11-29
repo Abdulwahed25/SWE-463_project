@@ -21,7 +21,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
-  bool _savedOnly = false; // local state: show only saved listings
+  bool _savedOnly = false;
 
   @override
   void dispose() {
@@ -36,18 +36,32 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final provider = context.watch<ListingsProvider>();
     final filter = provider.filter;
 
     return Scaffold(
+      extendBodyBehindAppBar: false,
       appBar: AppBar(
         title: const Text('Souq'),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                theme.colorScheme.primary,
+                Color.lerp(theme.colorScheme.primary, Colors.black, 0.18)!,
+              ],
+            ),
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: 'Filter',
             icon: Badge(
               isLabelVisible: filter.isActive,
-              child: const Icon(Icons.tune),
+              child: const Icon(Icons.tune_rounded),
             ),
             onPressed: () => showModalBottomSheet(
               context: context,
@@ -57,54 +71,107 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Search bar
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: TextField(
-              controller: _searchController,
-              onChanged: provider.setSearch,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: 'Search listings',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: provider.search.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: 'Clear search',
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          _searchController.clear();
-                          provider.setSearch('');
-                        },
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              theme.colorScheme.primary.withValues(alpha: 0.08),
+              theme.colorScheme.surfaceContainerLowest,
+              const Color(0xFFEAF2F1),
+            ],
+            stops: const [0.0, 0.35, 1.0],
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    theme.colorScheme.surface.withValues(alpha: 0.96),
+                    theme.colorScheme.surfaceContainerLow.withValues(alpha: 0.92),
+                  ],
+                ),
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(24),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  TextField(
+                    controller: _searchController,
+                    onChanged: provider.setSearch,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                      hintText: 'Search listings',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: provider.search.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear search',
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () {
+                                _searchController.clear();
+                                provider.setSearch('');
+                              },
+                            ),
+                      filled: true,
+                      fillColor: theme.colorScheme.surface,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        borderSide: BorderSide.none,
                       ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        borderSide: BorderSide(
+                          color: theme.colorScheme.primary,
+                          width: 1.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    height: 40,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            avatar: const Icon(Icons.favorite_rounded, size: 16),
+                            label: const Text('Saved'),
+                            selected: _savedOnly,
+                            onSelected: (v) => setState(() => _savedOnly = v),
+                          ),
+                        ),
+                        _categoryChip(provider, 'All', null),
+                        for (final c in kCategories) _categoryChip(provider, c, c),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          // Category chips
-          SizedBox(
-            height: 52,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChip(
-                    avatar: const Icon(Icons.favorite, size: 16),
-                    label: const Text('Saved'),
-                    selected: _savedOnly,
-                    onSelected: (v) => setState(() => _savedOnly = v),
-                  ),
-                ),
-                _categoryChip(provider, 'All', null),
-                for (final c in kCategories) _categoryChip(provider, c, c),
-              ],
-            ),
-          ),
-          Expanded(child: _buildBody(provider)),
-        ],
+            Expanded(child: _buildBody(provider)),
+          ],
+        ),
       ),
     );
   }
@@ -132,11 +199,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildBody(ListingsProvider provider) {
-    // Loading state (first load only)
     if (provider.isLoading && !provider.hasLoaded) {
       return const Center(child: CircularProgressIndicator());
     }
-    // Error state
     if (provider.error != null) {
       return EmptyState(
         icon: Icons.wifi_off,
@@ -150,7 +215,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_savedOnly) {
       listings = listings.where((l) => provider.isFavorite(l.id)).toList();
     }
-    // Empty state for saved listings
     if (listings.isEmpty && _savedOnly) {
       return EmptyState(
         icon: Icons.favorite_border,
@@ -160,7 +224,6 @@ class _HomeScreenState extends State<HomeScreen> {
         onPressed: () => setState(() => _savedOnly = false),
       );
     }
-    // Empty marketplace (nothing posted yet, no search or filter used)
     if (listings.isEmpty &&
         provider.search.trim().isEmpty &&
         !provider.filter.isActive) {
@@ -172,7 +235,6 @@ class _HomeScreenState extends State<HomeScreen> {
         onPressed: provider.load,
       );
     }
-    // Empty / no results state
     if (listings.isEmpty) {
       return EmptyState(
         icon: Icons.search_off,
@@ -185,12 +247,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return RefreshIndicator(
       onRefresh: provider.load,
       child: GridView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
         itemCount: listings.length,
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: 260,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
+          mainAxisSpacing: 14,
+          crossAxisSpacing: 14,
           childAspectRatio: 0.72,
         ),
         itemBuilder: (context, i) => _card(context, listings[i]),

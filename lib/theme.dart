@@ -1,24 +1,22 @@
 import 'package:flutter/material.dart';
 
-/// Souq color palette, taken from the Figma design (KFUPM teal).
 class SouqColors {
   SouqColors._();
 
-  static const Color teal = Color(0xFF2E5B61); // primary: headers, buttons
-  static const Color green = Color(0xFF3D7349); // links, "Available" badge
-  static const Color text = Color(0xFF1F3337); // main text
-  static const Color subText = Color(0xFF5E6B6D); // secondary text
-  static const Color hint = Color(0xFF8E999B); // placeholders
-  static const Color background = Color(0xFFF1F4F4); // screen background
-  static const Color field = Color(0xFFF6F8F8); // text field fill
-  static const Color border = Color(0xFFD3DADB); // field and chip borders
-  static const Color error = Color(0xFFC62828); // validation errors
+  static const Color teal = Color(0xFF2E5B61);
+  static const Color green = Color(0xFF3D7349);
+  static const Color text = Color(0xFF1F3337);
+  static const Color subText = Color(0xFF5E6B6D);
+  static const Color hint = Color(0xFF8E999B);
+  static const Color background = Color(0xFFF1F4F4);
+  static const Color field = Color(0xFFF6F8F8);
+  static const Color border = Color(0xFFD3DADB);
+  static const Color error = Color(0xFFC62828);
   static const Color errorBackground = Color(0xFFFDEDED);
-  static const Color sold = Color(0xFF5E6B6D); // "Sold" badge
+  static const Color sold = Color(0xFF5E6B6D);
 }
 
-/// Shared corner radius used by fields, buttons and cards.
-const double kSouqRadius = 12;
+const double kSouqRadius = 14;
 
 OutlineInputBorder _fieldBorder(Color color, [double width = 1]) {
   return OutlineInputBorder(
@@ -27,8 +25,6 @@ OutlineInputBorder _fieldBorder(Color color, [double width = 1]) {
   );
 }
 
-/// Material 3 theme for the whole app. Use it in main.dart:
-///   MaterialApp(theme: souqTheme, ...)
 final ThemeData souqTheme = ThemeData(
   useMaterial3: true,
   colorScheme: ColorScheme.fromSeed(
@@ -46,7 +42,6 @@ final ThemeData souqTheme = ThemeData(
     outline: SouqColors.border,
   ),
   scaffoldBackgroundColor: SouqColors.background,
-
   appBarTheme: const AppBarTheme(
     backgroundColor: SouqColors.teal,
     foregroundColor: Colors.white,
@@ -54,7 +49,6 @@ final ThemeData souqTheme = ThemeData(
     elevation: 0,
     scrolledUnderElevation: 0,
   ),
-
   textTheme: const TextTheme(
     headlineSmall: TextStyle(
       fontSize: 26,
@@ -79,7 +73,6 @@ final ThemeData souqTheme = ThemeData(
       color: SouqColors.text,
     ),
   ),
-
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
     fillColor: SouqColors.field,
@@ -92,7 +85,6 @@ final ThemeData souqTheme = ThemeData(
     focusedErrorBorder: _fieldBorder(SouqColors.error, 1.5),
     errorStyle: const TextStyle(color: SouqColors.error, fontSize: 13),
   ),
-
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
       backgroundColor: SouqColors.teal,
@@ -104,7 +96,6 @@ final ThemeData souqTheme = ThemeData(
       ),
     ),
   ),
-
   outlinedButtonTheme: OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
       foregroundColor: SouqColors.teal,
@@ -116,14 +107,12 @@ final ThemeData souqTheme = ThemeData(
       ),
     ),
   ),
-
   textButtonTheme: TextButtonThemeData(
     style: TextButton.styleFrom(
       foregroundColor: SouqColors.green,
       textStyle: const TextStyle(fontWeight: FontWeight.w600),
     ),
   ),
-
   chipTheme: const ChipThemeData(
     backgroundColor: Colors.white,
     selectedColor: SouqColors.teal,
@@ -139,26 +128,40 @@ final ThemeData souqTheme = ThemeData(
     ),
     checkmarkColor: Colors.white,
   ),
-
   cardTheme: CardThemeData(
     color: Colors.white,
-    elevation: 0.5,
+    elevation: 1,
     margin: EdgeInsets.zero,
     shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(18),
       side: const BorderSide(color: SouqColors.border, width: 0.8),
     ),
     clipBehavior: Clip.antiAlias,
   ),
-
-  navigationBarTheme: const NavigationBarThemeData(
-    backgroundColor: Colors.white,
-    indicatorColor: Color(0xFFE2EBED),
-    labelTextStyle: WidgetStatePropertyAll(
-      TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-    ),
+  navigationBarTheme: NavigationBarThemeData(
+    backgroundColor: Colors.transparent,
+    indicatorColor: const Color(0xFF2E5B61).withValues(alpha: 0.14),
+    iconTheme: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.selected)) {
+        return const IconThemeData(color: SouqColors.teal, size: 24);
+      }
+      return const IconThemeData(color: SouqColors.subText, size: 22);
+    }),
+    labelTextStyle: WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.selected)) {
+        return const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: SouqColors.teal,
+        );
+      }
+      return const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: SouqColors.subText,
+      );
+    }),
   ),
-
   snackBarTheme: const SnackBarThemeData(
     backgroundColor: SouqColors.text,
     behavior: SnackBarBehavior.floating,
