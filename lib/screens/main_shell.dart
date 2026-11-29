@@ -9,8 +9,6 @@ import 'home_screen.dart';
 import 'messages_screen.dart';
 import 'profile_screen.dart';
 
-/// Holds the bottom navigation bar: Home, Post, Messages, Profile.
-/// "Post" opens the Post Listing screen on top instead of switching tabs.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -19,11 +17,10 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int _tab = 0; // 0 = Home, 1 = Messages, 2 = Profile
+  int _tab = 0;
 
   static const _pages = [HomeScreen(), MessagesScreen(), ProfileScreen()];
 
-  // Bar positions: 0 Home, 1 Post, 2 Messages, 3 Profile
   int get _barIndex => _tab == 0 ? 0 : _tab + 1;
 
   void _onTap(int index) {
@@ -33,7 +30,8 @@ class _MainShellState extends State<MainShell> {
         showLoginPrompt(
           context,
           title: 'Login to Post',
-          message: 'You must be logged in to create and post listings for other students.',
+          message:
+              'You must be logged in to create and post listings for other students.',
         );
         return;
       }
@@ -45,43 +43,86 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final unread = context.watch<ChatProvider>().unreadTotal;
 
     return Scaffold(
-      body: IndexedStack(index: _tab, children: _pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _barIndex,
-        onDestinationSelected: _onTap,
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              theme.colorScheme.primary.withValues(alpha: 0.05),
+              theme.scaffoldBackgroundColor,
+            ],
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.add_box_outlined),
-            label: 'Post',
+        ),
+        child: IndexedStack(index: _tab, children: _pages),
+      ),
+      bottomNavigationBar: Container(
+        margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              theme.colorScheme.surface,
+              theme.colorScheme.surfaceContainerLow,
+            ],
           ),
-          NavigationDestination(
-            // Red badge with the number of unread messages.
-            icon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text('$unread'),
-              child: const Icon(Icons.chat_bubble_outline),
+          border: Border.all(
+            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.09),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
             ),
-            selectedIcon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text('$unread'),
-              child: const Icon(Icons.chat_bubble),
-            ),
-            label: 'Messages',
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: NavigationBar(
+            height: 68,
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            selectedIndex: _barIndex,
+            onDestinationSelected: _onTap,
+            destinations: [
+              const NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home_rounded),
+                label: 'Home',
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.add_box_outlined),
+                selectedIcon: Icon(Icons.add_box_rounded),
+                label: 'Post',
+              ),
+              NavigationDestination(
+                icon: Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text('$unread'),
+                  child: const Icon(Icons.chat_bubble_outline_rounded),
+                ),
+                selectedIcon: Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text('$unread'),
+                  child: const Icon(Icons.chat_bubble_rounded),
+                ),
+                label: 'Messages',
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.person_outline_rounded),
+                selectedIcon: Icon(Icons.person_rounded),
+                label: 'Profile',
+              ),
+            ],
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
+        ),
       ),
     );
   }

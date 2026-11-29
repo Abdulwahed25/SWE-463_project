@@ -30,10 +30,16 @@ class ListingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final cardRadius = BorderRadius.circular(16);
+
     return Opacity(
-      opacity: isSold ? 0.7 : 1,
+      opacity: isSold ? 0.72 : 1,
       child: Card(
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(borderRadius: cardRadius),
         child: InkWell(
+          borderRadius: cardRadius,
           onTap: onTap,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,18 +54,21 @@ class ListingCard extends StatelessWidget {
                     child: StatusBadge(isSold: isSold),
                   ),
                   Positioned(
-                    top: 4,
-                    right: 4,
+                    top: 6,
+                    right: 6,
                     child: IconButton(
                       onPressed: onFavorite,
                       tooltip: 'Favorite',
+                      visualDensity: VisualDensity.compact,
                       style: IconButton.styleFrom(
-                        backgroundColor: Colors.white,
+                        backgroundColor: colorScheme.surface.withValues(
+                          alpha: 0.94,
+                        ),
+                        foregroundColor: SouqColors.teal,
                       ),
                       icon: Icon(
                         isFavorite ? Icons.favorite : Icons.favorite_border,
                         size: 18,
-                        color: SouqColors.teal,
                       ),
                     ),
                   ),
@@ -74,10 +83,11 @@ class ListingCard extends StatelessWidget {
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: SouqColors.text,
+                        color: colorScheme.onSurface,
+                        height: 1.25,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -86,15 +96,17 @@ class ListingCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: isSold ? SouqColors.hint : SouqColors.teal,
+                        color: isSold ? colorScheme.onSurfaceVariant : SouqColors.teal,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       location,
-                      style: const TextStyle(
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
                         fontSize: 12,
-                        color: SouqColors.hint,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],

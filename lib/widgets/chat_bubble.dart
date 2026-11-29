@@ -34,10 +34,10 @@ class ChatBubble extends StatelessWidget {
               ? theme.colorScheme.primary
               : theme.colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: isMe ? const Radius.circular(16) : Radius.zero,
-            bottomRight: isMe ? Radius.zero : const Radius.circular(16),
+            topLeft: const Radius.circular(18),
+            topRight: const Radius.circular(18),
+            bottomLeft: isMe ? const Radius.circular(18) : const Radius.circular(4),
+            bottomRight: isMe ? const Radius.circular(4) : const Radius.circular(18),
           ),
         ),
         child: Column(
@@ -60,6 +60,7 @@ class ChatBubble extends StatelessWidget {
                       ? theme.colorScheme.onPrimary
                       : theme.colorScheme.onSurfaceVariant,
                   fontSize: 15,
+                  height: 1.3,
                 ),
               ),
             const SizedBox(height: 4),
@@ -70,9 +71,9 @@ class ChatBubble extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   color: isMe
-                      ? theme.colorScheme.onPrimary.withValues(alpha: 0.7)
+                      ? theme.colorScheme.onPrimary.withValues(alpha: 0.75)
                       : theme.colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.7,
+                          alpha: 0.75,
                         ),
                 ),
               ),

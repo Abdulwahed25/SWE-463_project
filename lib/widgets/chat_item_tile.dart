@@ -34,7 +34,9 @@ class ChatItemTile extends StatelessWidget {
 
     return ListTile(
       onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: CircleAvatar(
+        radius: 22,
         backgroundColor: theme.colorScheme.primaryContainer,
         foregroundColor: theme.colorScheme.onPrimaryContainer,
         child: Text(
@@ -44,8 +46,11 @@ class ChatItemTile extends StatelessWidget {
       ),
       title: Text(
         peerName,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontWeight: unread > 0 ? FontWeight.bold : FontWeight.w500,
+          fontWeight: unread > 0 ? FontWeight.bold : FontWeight.w600,
+          color: theme.colorScheme.onSurface,
         ),
       ),
       subtitle: Text(
@@ -69,10 +74,11 @@ class ChatItemTile extends StatelessWidget {
               color: unread > 0
                   ? theme.colorScheme.primary
                   : theme.colorScheme.outline,
+              fontWeight: unread > 0 ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
           if (unread > 0) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 5),
             Badge(
               label: Text('$unread'),
               backgroundColor: theme.colorScheme.primary,

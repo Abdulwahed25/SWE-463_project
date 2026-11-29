@@ -10,8 +10,6 @@ import '../utils/iban.dart';
 import '../utils/phone.dart';
 import '../widgets/section_card.dart';
 
-/// Profile tab: the signed-in student's details, their activity on Souq,
-/// and links to Edit Profile and My Listings. Guests see a sign-in prompt.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -46,7 +44,6 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // watch = rebuild this screen whenever the user changes (e.g. after Edit Profile)
     final auth = context.watch<AuthProvider>();
     final user = auth.user;
 
@@ -75,20 +72,20 @@ class _UserProfile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final hasIban = user.iban.isNotEmpty;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _ProfileHeader(user: user),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           const _ActivityStats(),
-          const SizedBox(height: 18),
-
-          // Account details
+          const SizedBox(height: 16),
           SectionCard(
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: Column(
               children: [
                 _InfoTile(
@@ -96,7 +93,7 @@ class _UserProfile extends StatelessWidget {
                   label: 'Student ID',
                   value: user.studentId,
                 ),
-                const Divider(height: 1, indent: 56),
+                const Divider(height: 1, indent: 56, endIndent: 16),
                 _InfoTile(
                   icon: Icons.phone_outlined,
                   label: 'Phone Number',
@@ -104,7 +101,7 @@ class _UserProfile extends StatelessWidget {
                       ? 'Not provided'
                       : formatPhoneForDisplay(user.phone),
                 ),
-                const Divider(height: 1, indent: 56),
+                const Divider(height: 1, indent: 56, endIndent: 16),
                 if (hasIban)
                   _InfoTile(
                     icon: Icons.account_balance_outlined,
@@ -124,7 +121,6 @@ class _UserProfile extends StatelessWidget {
                     ),
                   )
                 else
-                  // No IBAN yet: remind the seller, buyers need it to pay them
                   ListTile(
                     leading: const Icon(
                       Icons.account_balance_outlined,
@@ -151,10 +147,9 @@ class _UserProfile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 18),
-
-          // Quick actions
+          const SizedBox(height: 16),
           SectionCard(
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: Column(
               children: [
                 _ActionTile(
@@ -163,7 +158,7 @@ class _UserProfile extends StatelessWidget {
                   onTap: () =>
                       Navigator.pushNamed(context, AppRoutes.editProfile),
                 ),
-                const Divider(height: 1, indent: 56),
+                const Divider(height: 1, indent: 56, endIndent: 16),
                 _ActionTile(
                   icon: Icons.list_alt_outlined,
                   title: 'My Listings',
@@ -174,18 +169,34 @@ class _UserProfile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-
-          OutlinedButton.icon(
-            icon: const Icon(Icons.logout, color: SouqColors.error),
-            label: const Text(
-              'Log out',
-              style: TextStyle(color: SouqColors.error),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: SouqColors.error.withValues(alpha: 0.35),
+              ),
             ),
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: SouqColors.error),
-              backgroundColor: Colors.white,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.logout_rounded, color: SouqColors.error),
+              label: const Text(
+                'Log out',
+                style: TextStyle(
+                  color: SouqColors.error,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
+                side: const BorderSide(color: SouqColors.error, width: 1.4),
+                backgroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              onPressed: onLogout,
             ),
-            onPressed: onLogout,
           ),
         ],
       ),
@@ -193,13 +204,11 @@ class _UserProfile extends StatelessWidget {
   }
 }
 
-/// Avatar with the user's initials, name and email.
 class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({required this.user});
 
   final User user;
 
-  /// "Ayman Musalli" -> "AM", "Ayman" -> "A".
   static String initials(String name) {
     final parts = name
         .trim()
@@ -213,21 +222,41 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return SectionCard(
-      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 18),
       child: Column(
         children: [
-          CircleAvatar(
-            radius: 40,
-            backgroundColor: SouqColors.teal.withValues(alpha: 0.12),
-            child: Text(
-              initials(user.name),
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: SouqColors.teal,
+          Stack(
+            alignment: Alignment.bottomRight,
+            children: [
+              CircleAvatar(
+                radius: 40,
+                backgroundColor: SouqColors.teal.withValues(alpha: 0.14),
+                child: Text(
+                  initials(user.name),
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: SouqColors.teal,
+                  ),
+                ),
               ),
-            ),
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: const Icon(
+                  Icons.verified_rounded,
+                  size: 14,
+                  color: Colors.white,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
           Text(
@@ -250,8 +279,6 @@ class _ProfileHeader extends StatelessWidget {
   }
 }
 
-/// Posted / Sold / Saved counts. They come from the shared ListingsProvider,
-/// so they update right away when the user posts, marks as sold, or saves.
 class _ActivityStats extends StatelessWidget {
   const _ActivityStats();
 
@@ -378,7 +405,6 @@ class _InfoTile extends StatelessWidget {
   }
 }
 
-/// Shown on the Profile tab when browsing as a guest.
 class _GuestProfile extends StatelessWidget {
   const _GuestProfile();
 
